@@ -1,4 +1,4 @@
-import { apiRequest } from './apiClient'
+import { apiRequest, clearStoredToken, setStoredToken } from './apiClient'
 import type { AdminUser } from '../types/admin'
 
 export interface LoginCredentials {
@@ -7,7 +7,7 @@ export interface LoginCredentials {
 }
 
 export async function loginAdmin(credentials: LoginCredentials): Promise<AdminUser> {
-  const res = await apiRequest<{ admin: AdminUser }>('/auth/login', {
+  const res = await apiRequest<{ token?: string; admin: AdminUser }>('/auth/login', {
     method: 'POST',
     body: {
       email: credentials.email.trim().toLowerCase(),
@@ -15,14 +15,21 @@ export async function loginAdmin(credentials: LoginCredentials): Promise<AdminUs
     },
     skipAuthEvent: true,
   })
+  if (res.token) {
+    setStoredToken(res.token)
+  }
   return res.admin
 }
 
 export async function logoutAdmin(): Promise<void> {
-  await apiRequest('/auth/logout', {
-    method: 'POST',
-    skipAuthEvent: true,
-  })
+  try {
+    await apiRequest('/auth/logout', {
+      method: 'POST',
+      skipAuthEvent: true,
+    })
+  } finally {
+    clearStoredToken()
+  }
 }
 
 export async function fetchCurrentAdmin(): Promise<AdminUser> {
