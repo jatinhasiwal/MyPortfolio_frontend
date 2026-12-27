@@ -3,6 +3,23 @@
 export const API_BASE_URL = 'https://myportfolio-backend-j7v0.onrender.com/api'
 export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '')
 
+const TOKEN_STORAGE_KEY = 'portfolio_admin_jwt'
+
+export function getStoredToken(): string | null {
+  if (typeof window === 'undefined') return null
+  return window.localStorage.getItem(TOKEN_STORAGE_KEY)
+}
+
+export function setStoredToken(token: string): void {
+  if (typeof window === 'undefined') return
+  window.localStorage.setItem(TOKEN_STORAGE_KEY, token)
+}
+
+export function clearStoredToken(): void {
+  if (typeof window === 'undefined') return
+  window.localStorage.removeItem(TOKEN_STORAGE_KEY)
+}
+
 export function resolveAssetUrl(url: string | null | undefined): string {
   if (!url) return ''
   if (url.startsWith('/uploads/')) return `${API_ORIGIN}${url}`
@@ -35,12 +52,14 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const { body, headers, skipAuthEvent = false, ...rest } = options
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
   const isFormData = body instanceof FormData
+  const token = getStoredToken()
 
   const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
     ...rest,
     credentials: 'include',
     headers: {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...headers,
     },
     body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
@@ -51,14 +70,18 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const payload = isJson ? await response.json() : null
 
   if (!response.ok) {
-    if (
-      response.status === 401 &&
-      !skipAuthEvent &&
-      normalizedPath !== '/auth/login' &&
-      normalizedPath !== '/auth/me' &&
-      typeof window !== 'undefined'
-    ) {
-      window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT))
+    if (response.status === 401) {
+      if (normalizedPath !== '/auth/login') {
+        clearStoredToken()
+      }
+      if (
+        !skipAuthEvent &&
+        normalizedPath !== '/auth/login' &&
+        normalizedPath !== '/auth/me' &&
+        typeof window !== 'undefined'
+      ) {
+        window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT))
+      }
     }
 
     const message =
