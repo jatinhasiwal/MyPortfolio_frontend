@@ -1,6 +1,6 @@
-const rawBaseUrl = import.meta.env.VITE_API_URL?.trim() ?? ''
-
-export const API_BASE_URL = rawBaseUrl ? rawBaseUrl.replace(/\/+$/, '') : '/api'
+// Put your live Render backend URL here (with /api at the end, no trailing slash).
+// For local testing, switch it to: 'http://localhost:5000/api'
+export const API_BASE_URL = 'https://myportfolio-backend-j7v0.onrender.com/api'
 
 export const AUTH_EXPIRED_EVENT = 'portfolio:auth-expired'
 
