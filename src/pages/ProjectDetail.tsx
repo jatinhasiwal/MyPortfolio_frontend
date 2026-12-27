@@ -7,6 +7,7 @@ import { Skeleton } from '../components/common/Skeleton'
 import { ThemeToggle } from '../components/layout/ThemeToggle'
 import { useProjectDetail } from '../hooks/usePortfolioData'
 import { useSEO } from '../hooks/useSEO'
+import { resolveAssetUrl } from '../services/apiClient'
 import { formatDateRange, isSafeHttpUrl } from '../utils/formatters'
 import { GithubIcon } from '../utils/icons'
 
@@ -61,7 +62,7 @@ export function ProjectDetail() {
             {project.thumbnail_url && isSafeHttpUrl(project.thumbnail_url) && (
               <div className="aspect-[16/9] w-full overflow-hidden bg-[var(--bg-subtle)]">
                 <img
-                  src={project.thumbnail_url}
+                  src={resolveAssetUrl(project.thumbnail_url)}
                   alt={project.title}
                   className="h-full w-full object-cover"
                 />
