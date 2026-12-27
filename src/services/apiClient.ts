@@ -1,6 +1,13 @@
 // Put your live Render backend URL here (with /api at the end, no trailing slash).
 // For local testing, switch it to: 'http://localhost:5000/api'
 export const API_BASE_URL = 'https://myportfolio-backend-j7v0.onrender.com/api'
+export const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '')
+
+export function resolveAssetUrl(url: string | null | undefined): string {
+  if (!url) return ''
+  if (url.startsWith('/uploads/')) return `${API_ORIGIN}${url}`
+  return url
+}
 
 export const AUTH_EXPIRED_EVENT = 'portfolio:auth-expired'
 
