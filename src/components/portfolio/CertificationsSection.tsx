@@ -5,6 +5,7 @@ import { EmptyState } from '../common/EmptyState'
 import { GlassCard } from '../common/GlassCard'
 import { SectionHeading } from '../common/SectionHeading'
 import { Skeleton } from '../common/Skeleton'
+import { resolveAssetUrl } from '../../services/apiClient'
 import { formatMonthYear, isSafeHttpUrl } from '../../utils/formatters'
 import type { Certification } from '../../types/portfolio'
 
@@ -64,7 +65,7 @@ export function CertificationsSection({ certifications, isLoading }: Certificati
                     className="block aspect-[16/10] w-full overflow-hidden bg-[var(--bg-subtle)] text-left"
                   >
                     <img
-                      src={cert.image_url}
+                      src={resolveAssetUrl(cert.image_url)}
                       alt={cert.title}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
@@ -132,7 +133,7 @@ export function CertificationsSection({ certifications, isLoading }: Certificati
                 <X className="h-4 w-4" />
               </button>
               <img
-                src={previewCert.image_url}
+                src={resolveAssetUrl(previewCert.image_url)}
                 alt={previewCert.title}
                 className="max-h-[78vh] w-full rounded-2xl object-contain"
               />
