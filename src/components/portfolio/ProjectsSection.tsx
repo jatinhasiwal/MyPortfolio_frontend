@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { EmptyState } from '../common/EmptyState'
 import { SectionHeading } from '../common/SectionHeading'
 import { Skeleton } from '../common/Skeleton'
+import { resolveAssetUrl } from '../../services/apiClient'
 import { cn, isSafeHttpUrl } from '../../utils/formatters'
 import { GithubIcon } from '../../utils/icons'
 import type { Project } from '../../types/portfolio'
@@ -111,7 +112,7 @@ export function ProjectsSection({ projects, isLoading }: ProjectsSectionProps) {
                 >
                   {project.thumbnail_url && isSafeHttpUrl(project.thumbnail_url) ? (
                     <img
-                      src={project.thumbnail_url}
+                      src={resolveAssetUrl(project.thumbnail_url)}
                       alt={project.title}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
